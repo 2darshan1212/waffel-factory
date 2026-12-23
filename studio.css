@@ -180,6 +180,25 @@
 .b3sizecard.on{border-color:#172d47;background:#fffaf0;box-shadow:0 0 0 1px #172d47,0 6px 15px rgba(18,38,63,.08)}
 .b3sizecard.on .szi{background:#172d47;color:#ffc94f}
 .b3mininote{margin:8px 2px 0;font-size:10px;line-height:1.5;color:#927d61}
+.b3inspiration{display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:8px;background:#fffaf1;border:1px solid #eadfcc;border-radius:14px}
+.b3inspiration img{flex:0 0 82px;width:82px;height:62px;object-fit:cover;border-radius:9px}
+.b3inspiration span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.b3inspiration b{font-size:11px;font-weight:850;color:#20344c}
+.b3inspiration small{font-size:9.5px;line-height:1.4;color:#8a765c}
+.b3fillings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.b3filling{display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:7px;row-gap:3px;min-height:58px;padding:8px;
+  border:1.5px solid #eadfcc;border-radius:13px;background:#fff;color:#20344c;text-align:left;font:inherit;cursor:pointer;
+  transition:border-color .16s ease,background .16s ease,box-shadow .16s ease}
+.b3fillmark{grid-row:1 / span 2;position:relative;width:28px;height:28px;overflow:hidden;border:2px solid #fff;border-radius:50%;
+  background:linear-gradient(135deg,var(--fc) 0 54%,var(--fcc) 55%);box-shadow:0 2px 5px rgba(80,50,15,.2),inset 0 0 0 1px rgba(100,65,25,.12)}
+.b3fillmark i{position:absolute;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55)}
+.b3fillmark i:first-child{top:5px;left:6px}.b3fillmark i:last-child{right:4px;bottom:5px}
+.b3filltx{grid-column:2;display:flex;flex-direction:column;gap:2px;min-width:0}
+.b3filltx b{font-size:10.5px;font-weight:850;line-height:1.25}
+.b3filltx small{font-size:8.5px;line-height:1.35;color:#927d61}
+.b3included{grid-column:2;font-size:8px;font-weight:800;color:#a06b11;letter-spacing:.25px}
+.b3filling.on{border-color:#172d47;background:#fffaf0;box-shadow:0 0 0 1px #172d47,0 5px 12px rgba(18,38,63,.08)}
+.b3filling:focus-visible{outline:2px solid #a06b11;outline-offset:2px}
 
 /* ---------- scoops ---------- */
 .b3slots{display:flex;align-items:center;gap:7px;padding:9px 10px;margin-bottom:9px;background:#fffaf1;

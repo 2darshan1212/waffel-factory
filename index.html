@@ -907,6 +907,7 @@ function renderCart(){
     let detail = '';
     if (l.custom){
       detail += '<div class="idet">Base: ' + esc(l.custom.base) + ' &middot; ' + money0(l.custom.basePrice) + '</div>';
+      if (l.custom.kind === "waffle" && l.custom.filling) detail += '<div class="idet">Filling (included): ' + esc(l.custom.filling) + '</div>';
       (l.custom.scoops || []).forEach(s2 => { detail += '<div class="idet">+ ' + esc(s2[0]) + ' scoop &middot; ' + money0(s2[1]) + '</div>'; });
       if (l.custom.sauce) detail += '<div class="idet">' + esc(l.custom.sauce) + ' sauce &middot; ' + (shopPrice("sauce", l.custom.sauce) === null ? 'shop sets price' : money0(shopPrice("sauce", l.custom.sauce))) + '</div>';
       (l.custom.toppings || []).forEach(t2 => { const v = shopPrice("topping", t2); detail += '<div class="idet">+ ' + esc(t2) + ' &middot; ' + (v === null ? 'shop sets price' : money0(v)) + '</div>'; });
@@ -1092,6 +1093,7 @@ function itemLineHTML(i, opts){
     '<span class="ipr">' + money0((i.price || 0) * (i.qty || 1)) + '</span></div>';
   if (i.custom){
     out += '<div class="idet">Base: ' + esc(i.custom.base) + ' &middot; ' + money0(i.custom.basePrice) + '</div>';
+    if (i.custom.kind === "waffle" && i.custom.filling) out += '<div class="idet">Filling (included): ' + esc(i.custom.filling) + '</div>';
     (i.custom.scoops || []).forEach(s => { out += '<div class="idet">+ ' + esc(s[0]) + ' scoop &middot; ' + money0(s[1]) + '</div>'; });
     if (i.custom.sauce) out += '<div class="idet">' + esc(i.custom.sauce) + ' sauce &middot; ' + (shopPrice("sauce", i.custom.sauce) === null ? 'shop sets price' : money0(shopPrice("sauce", i.custom.sauce))) + '</div>';
     (i.custom.toppings || []).forEach(t2 => { const v = shopPrice("topping", t2); out += '<div class="idet">+ ' + esc(t2) + ' &middot; ' + (v === null ? 'shop sets price' : money0(v)) + '</div>'; });
