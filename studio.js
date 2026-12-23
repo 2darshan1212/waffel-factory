@@ -19,6 +19,14 @@ const BUILD_BASES = {
   sundae: ["Cream Waffle Sundae","Oreo Waffle Sundae","Caramel Waffle Sundae","Hazelnut Waffle Sundae","Biscoff Waffle Sundae","Nutella Waffle Sundae"]
 };
 const SAUCES = [["Chocolate",0x3f1d12],["White chocolate",0xf3e6cf],["Caramel",0xb5711f],["Strawberry",0xd23a5a]];
+const WAFFLE_FILLINGS = [
+  { name:"Chocolate & vanilla cream", color:"#4b2117", cream:"#fff0d8", note:"Dark chocolate with a soft vanilla ribbon" },
+  { name:"Chocolate spread", color:"#4b2117", cream:"", note:"Rich chocolate between both waffles" },
+  { name:"Vanilla cream", color:"#fff0d8", cream:"", note:"Cool, smooth vanilla cream" },
+  { name:"Strawberry cream", color:"#bd4051", cream:"#fff0d8", note:"Sweet strawberry with vanilla cream" },
+  { name:"Biscoff & vanilla cream", color:"#a45d2b", cream:"#fff0d8", note:"Cookie butter with a vanilla finish" },
+  { name:"No filling", color:"", cream:"", note:"Just crisp, golden waffle layers" }
+];
 const TOPPINGS = ["Sprinkles","Chocolate chips","Crushed nuts","Wafer roll","Brownie bits","Biscoff crumb","Cherry","Whipped cream","Honey drizzle","Choco sticks","Fresh strawberry","Mango cubes","Blueberry","Mini marshmallows","Caramel pearls","Pecan praline"];
 const SIZES = ["Half","Full"];
 /* Toppings that are not on the printed boards. They stay out of the customiser
@@ -44,7 +52,7 @@ const B3_STEPS = [
   { id:"toppings", label:"Toppings", n:4, heading:"Pile on the toppings",     hint:"Tap to add or remove. The 3D view updates instantly." },
   { id:"review",   label:"Review",   n:5, heading:"Review your creation",     hint:"Check every layer, then add it to your cart." }
 ];
-const B = { kind:"waffle", base:"", scoops:[], sauce:"", toppings:[], size:"Full", step:"base" };
+const B = { kind:"waffle", base:"", filling:"Chocolate & vanilla cream", scoops:[], sauce:"", toppings:[], size:"Full", step:"base" };
 let b3 = null, b3raf = 0;
 let b3history = [], b3future = [], b3lastAction = null;
 
@@ -134,6 +142,7 @@ function buildBreakdown(){
 function buildShortLine(build){
   const s = build || B;
   const bits = [b3baseShort(s.base) || "Dessert"];
+  if (s.kind === "waffle" && s.filling && s.filling !== "No filling") bits.push("with " + s.filling);
   if (s.scoops.length){
     const names = [];
     s.scoops.forEach(n => { if (!names.includes(n)) names.push(n); });
@@ -151,13 +160,14 @@ function buildCartTitle(build){
 
 /* ---------- state: normalise, history, draft, share, saved ---------- */
 function b3snapshot(){
-  return { kind:B.kind, base:B.base, scoops:B.scoops.slice(), sauce:B.sauce, toppings:B.toppings.slice(), size:B.size };
+  return { kind:B.kind, base:B.base, filling:B.filling, scoops:B.scoops.slice(), sauce:B.sauce, toppings:B.toppings.slice(), size:B.size };
 }
 function b3normalise(raw, fallbackKind){
   const src = raw && typeof raw === "object" ? raw : {};
   const kind = src.kind === "sundae" || src.kind === "waffle" ? src.kind : (fallbackKind === "sundae" ? "sundae" : "waffle");
   const bases = BUILD_BASES[kind];
   const base = bases.includes(src.base) ? src.base : bases[0];
+  const filling = WAFFLE_FILLINGS.some(x => x.name === src.filling) ? src.filling : WAFFLE_FILLINGS[0].name;
   const scoops = Array.isArray(src.scoops) ? src.scoops.filter(n => typeof n === "string" && !!b3findScoop(n)).slice(0, 3) : [];
   const sauce = typeof src.sauce === "string" && SAUCES.some(x => x[0] === src.sauce) ? src.sauce : "";
   const seen = {};
@@ -166,7 +176,7 @@ function b3normalise(raw, fallbackKind){
     seen[n] = true; return true;
   }) : [];
   const size = src.size === "Half" || src.size === "Full" ? src.size : "Full";
-  return { kind, base, scoops, sauce, toppings, size };
+  return { kind, base, filling, scoops, sauce, toppings, size };
 }
 function b3stepValid(step){ return B3_STEPS.some(s => s.id === step) ? step : "base"; }
 function b3saveDraft(){
@@ -343,6 +353,17 @@ function b3stepBaseHTML(){
       '<span class="dot" style="--dot:' + b3baseColor(n) + '">' + B3_ICON.check + '</span>' +
       '<span class="tx"><b>' + esc(b3baseShort(n)) + '</b><small>' + esc(b3baseSub(n)) + ' · ' + (it ? money0(it.p) : "—") + '</small></span></button>';
   }).join("") + '</div>';
+  if (B.kind === "waffle"){
+    html += '<div class="b3inspiration"><img src="/photos/waffle-sandwich-reference.png" alt="Toasted waffle sandwich filled with chocolate and vanilla cream"><span><b>Build it like your photo</b><small>Two golden waffle layers with a filling you choose. Every filling is included.</small></span></div>';
+    html += '<div class="b3sect">Waffle filling <span>included</span></div><div class="b3fillings" role="group" aria-label="Choose a waffle filling">';
+    WAFFLE_FILLINGS.forEach(f => {
+      const on = B.filling === f.name;
+      html += '<button type="button" class="b3filling' + (on ? ' on' : '') + '" data-filling="' + esc(f.name) + '" aria-pressed="' + on + '">' +
+        '<span class="b3fillmark" style="--fc:' + (f.color || '#d7ad70') + ';--fcc:' + (f.cream || '#e9d9c2') + '" aria-hidden="true"><i></i><i></i></span>' +
+        '<span class="b3filltx"><b>' + esc(f.name) + '</b><small>' + esc(f.note) + '</small></span><span class="b3included">Included</span></button>';
+    });
+    html += '</div>';
+  }
   html += '<div class="b3sect">Portion size</div><div class="b3sizes">';
   SIZES.slice().reverse().forEach(n => {
     const p = n === "Full" ? null : shopPrice("size", n);
@@ -408,6 +429,10 @@ function b3syncBaseInPlace(){
   });
   box.querySelectorAll("[data-size]").forEach(btn => {
     const on = btn.dataset.size === B.size;
+    btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", String(on));
+  });
+  box.querySelectorAll("[data-filling]").forEach(btn => {
+    const on = btn.dataset.filling === B.filling;
     btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", String(on));
   });
   const hn = box.querySelector("[data-b3halfnote]");
@@ -498,6 +523,7 @@ function b3stepReviewHTML(){
   let html = b3stepHead("review", "Check every layer. You can still go back and tweak anything.");
   html += '<div class="b3review">';
   html += '<div class="b3rline"><span class="rl"><small>Base</small>' + esc(d.base.name) + '</span><span class="rp">' + money0(d.base.price) + '</span></div>';
+  if (B.kind === "waffle") html += '<div class="b3rline"><span class="rl"><small>Filling · included</small>' + esc(B.filling) + '</span><span class="rp">Included</span></div>';
   if (d.size.name !== "Full")
     html += '<div class="b3rline"><span class="rl"><small>Portion</small>Half portion</span>' +
       (d.size.pending ? '<span class="rp pending">Shop sets price</span>' : '<span class="rp">' + money0(d.size.price) + '</span>') + '</div>';
@@ -650,7 +676,7 @@ function addCustomToCart(){
     key:"custom-" + Date.now(), id:"custom",
     name:buildCartTitle(), p:buildPrice(), prefs:[], qty:1,
     custom:{
-      kind:B.kind, base:B.base, basePrice:it.p, scoops:scoops,
+      kind:B.kind, base:B.base, basePrice:it.p, filling:B.filling, scoops:scoops,
       sauce:B.sauce, toppings:B.toppings.slice(), size:B.size, unpriced:buildUnpriced()
     }
   });
